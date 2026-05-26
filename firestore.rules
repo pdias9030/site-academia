@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Security Helpers ---
+
+    // Validates document ID to prevent ID poisoning / injection attacks
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\+\\.\\@]+$');
+    }
+
+    // Helper returning incoming data payload
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Helper checking string field bounds to prevent Denial of Wallet payload attacks
+    function isStringSize(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+
+    // Schema Validation Blueprint: PromotionalEmail
+    function isValidPromotionalEmail(data) {
+      return data.keys().hasAll(['name', 'email', 'modality', 'day', 'time', 'timestamp'])
+        && data.keys().size() == 6
+        && isStringSize(data.name, 2, 80)
+        && isStringSize(data.email, 5, 100)
+        && isStringSize(data.modality, 2, 50)
+        && isStringSize(data.day, 2, 20)
+        && isStringSize(data.time, 2, 20)
+        && data.timestamp is string;
+    }
+
+    // Schema Validation Blueprint: GymBooking
+    function isValidGymBooking(data) {
+      return data.keys().hasAll(['name', 'email', 'modality', 'day', 'time', 'phone', 'cpf', 'birthDate', 'timestamp'])
+        && (data.keys().size() == 9 || data.keys().size() == 11)
+        && isStringSize(data.name, 2, 80)
+        && isStringSize(data.email, 5, 100)
+        && isStringSize(data.modality, 2, 50)
+        && isStringSize(data.day, 2, 20)
+        && isStringSize(data.time, 2, 20)
+        && isStringSize(data.phone, 8, 30)
+        && isStringSize(data.cpf, 11, 20)
+        && isStringSize(data.birthDate, 8, 15)
+        && data.timestamp is string
+        && (!data.keys().hasAny(['fitnessGoal']) || isStringSize(data.fitnessGoal, 2, 80))
+        && (!data.keys().hasAny(['healthRestrictions']) || isStringSize(data.healthRestrictions, 0, 200));
+    }
+
+    // --- Collections Configurations ---
+
+    // Promotional Emails Collection
+    match /promotional_emails/{emailId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isValidId(emailId) && isValidPromotionalEmail(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Gym Bookings Collection
+    match /gym_bookings/{bookingId} {
+      allow get: if request.auth != null && resource.data.email == request.auth.token.email;
+      allow list: if request.auth != null && resource.data.email == request.auth.token.email;
+      allow create: if isValidId(bookingId) && isValidGymBooking(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

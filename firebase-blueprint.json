@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "PromotionalEmail": {
+      "title": "PromotionalEmail",
+      "description": "Represents promo list sign ups for future marketing emails.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User's full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's contact email"
+        },
+        "modality": {
+          "type": "string",
+          "description": "Selected training modality"
+        },
+        "day": {
+          "type": "string",
+          "description": "Preferred day of training"
+        },
+        "time": {
+          "type": "string",
+          "description": "Preferred shift (morning, afternoon, night)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["name", "email", "modality", "day", "time", "timestamp"]
+    },
+    "GymBooking": {
+      "title": "GymBooking",
+      "description": "Full experimental trial reservation with complete gym-specific registration details.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User's full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's contact email"
+        },
+        "modality": {
+          "type": "string",
+          "description": "Selected training modality"
+        },
+        "day": {
+          "type": "string",
+          "description": "Preferred day of training"
+        },
+        "time": {
+          "type": "string",
+          "description": "Preferred shift"
+        },
+        "phone": {
+          "type": "string",
+          "description": "WhatsApp or mobile number"
+        },
+        "cpf": {
+          "type": "string",
+          "description": "Tax identity number"
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Date of birth"
+        },
+        "fitnessGoal": {
+          "type": "string",
+          "description": "Primary fitness goal"
+        },
+        "healthRestrictions": {
+          "type": "string",
+          "description": "Any health restrictions/conditions"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["name", "email", "modality", "day", "time", "phone", "cpf", "birthDate", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/promotional_emails/{emailId}": {
+      "schema": "PromotionalEmail",
+      "description": "Promotional mailing list collection."
+    },
+    "/gym_bookings/{bookingId}": {
+      "schema": "GymBooking",
+      "description": "Official trial session bookings list containing secure user records."
+    }
+  }
+}

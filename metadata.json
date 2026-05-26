@@ -1,0 +1,6 @@
+{
+  "name": "Gamma Ray",
+  "description": "Website oficial da Gamma Ray em Angra dos Reis, oferecendo musculação, crossfit, yoga, lutas, com estrutura de última geração e planos exclusivos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
